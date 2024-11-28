@@ -9,4 +9,4 @@ We hope you will find RadioMesh useful in your projects and welcome your feedbac
 
 Before you get started, please take some time reviewing the project [contribution](https://github.com/amirna2/RadioMesh/blob/main/CONTRIBUTING.md) guidelines and the [code of conduct](https://github.com/amirna2/RadioMesh/blob/main/CODE_OF_CONDUCT.md) (that one's very short, promise!)
 
-Great! Now let's get started.
+Great! Now let's [get started](https://github.com/amirna2/RadioMesh/wiki/Getting-Started).
