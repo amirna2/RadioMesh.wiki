@@ -49,6 +49,10 @@ Application topics start from 0x10.
    - Optional encryption
    - Route table consultation
 
+3. Packet Callbacks
+   - RX Callback invoked after a packet is received: `typedef void (*PacketReceivedCallback)(const RadioMeshPacket*, int);`
+   - TX Callback invoked after a packet is sent: `typedef void (*PacketSentCallback)(const RadioMeshPacket*, int);`
+
 ## Device Types
 - STANDARD: Regular mesh nodes
 - HUB: Network coordinators
