@@ -72,26 +72,61 @@ lib_deps =
     ${esp32_base.lib_deps}
 ```
 
-## Building a Target
-To build for a specific target like the Heltec WiFi LoRa 32 V3:
+## Building Projects
+
+### Using the Builder Tool
+
+RadioMesh provides a simplified builder tool that wraps PlatformIO commands for easier usage.
+
+#### Basic Commands
+
+List available targets:
+```bash
+./tools/builder.py list-targets
+```
+
+Build for Heltec WiFi LoRa 32 V3:
+```bash
+./tools/builder.py build -t heltec_wifi_lora_32_V3
+```
+
+Build and deploy:
+```bash
+./tools/builder.py build -t heltec_wifi_lora_32_V3 --deploy
+```
+
+Clean build:
+```bash
+./tools/builder.py build -t heltec_wifi_lora_32_V3 --clean
+```
+
+Run tests:
+```bash
+./tools/builder.py test -t heltec_wifi_lora_32_V3
+```
+
+Run specific test suite:
+```bash
+./tools/builder.py test -t heltec_wifi_lora_32_V3 -s test_radio
+```
+
+### Using PlatformIO Directly
+
+For advanced users familiar with PlatformIO:
 
 ```bash
+# Build
 pio run -e heltec_wifi_lora_32_V3
-```
 
-Or use the RadioMesh `builder` tool located in the `./tools` folder
-```bash
-./tools/builder.py build -t heltec_wifi_lora_32_V3  --clean --deploy
-```
-The `--clean` will perform a clean re-build of the library and `--deploy` will upload the binary to your device
+# Upload
+pio run -e heltec_wifi_lora_32_V3 -t upload
 
+# Test
+pio test -e heltec_wifi_lora_32_V3
 
-Or set it as default in `platformio.ini`:
-```ini
-[platformio]
-default_envs = heltec_wifi_lora_32_V3
+# Clean
+pio run -t clean
 ```
-You can then use the VSCode PlatformIO IDE to build, test, deploy your changes.
 
 ## Test Configurations
 For unit testing, additional settings are provided in common-test.ini:
