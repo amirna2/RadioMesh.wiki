@@ -1,5 +1,3 @@
-# Getting Started Guide
-
 ## Development Environment
 
 ### Installing VSCode
