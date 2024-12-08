@@ -1,6 +1,4 @@
-# RadioMesh Architecture Overview
-
-## Introduction
+## Overview
 RadioMesh is designed with a layered architecture that separates mesh networking functionality from hardware implementations. This design enables portability across different platforms while maintaining clean abstractions between components.
 
 ## System Layers
