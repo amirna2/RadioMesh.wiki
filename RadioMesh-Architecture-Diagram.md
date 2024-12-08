@@ -1,5 +1,3 @@
-# High Level Architecture Diagram
-
 ```mermaid
 graph TB
     %% Application Layer
