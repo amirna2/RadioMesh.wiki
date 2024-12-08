@@ -48,6 +48,6 @@ Shared utilities and definitions used across all layers:
 5. **Simplicity**: Builder pattern simplifies device configuration
 
 ## See Also
-- [Device Builder Guide](#Device-Configuration-Guide)
+- [Device Builder Guide](https://github.com/amirna2/RadioMesh/wiki/Device-Configuration-Guide)
 - [High Level System Diagram](https://github.com/amirna2/RadioMesh/wiki/RadioMesh-Architecture-Diagram#high-level-architecture-diagram)
 - [Protocol Specification](link)
