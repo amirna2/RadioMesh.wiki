@@ -1,9 +1,9 @@
 # The RadioMesh Wiki!
 
-### A library for building long-range, low-power mesh networks with an adaptive wireless protocol and an easy to use device development kit.
+### A library for building wide area mesh networks of embedded devices using long range radios.
 #### Perfect for sensor networks, IoT devices, and remote control/monitoring systems.
 
-Built on Arduino and PlatformIO, RadioMesh provides a flexible framework for building embedded radio device firmware with features like secure messaging, automatic packet routing, adaptive role-based network topology where nodes can act as a hub, routers or sensing devices. In addition, it provides a hardware interface for supporting display, wifi, bluetooth and other components you may integrate with your micro-controller.
+RadioMesh provides a flexible framework for building embedded radio device firmware with features like secure messaging, automatic packet routing, adaptive role-based network topology where nodes can act as a hub, routers or sensing devices. In addition, it provides a hardware interface for supporting display, wifi, bluetooth and other components you may integrate with your mesh-enabled devices.
 
 We hope you will find RadioMesh useful in your projects and welcome your feedback and contributions to make it even better.
 
