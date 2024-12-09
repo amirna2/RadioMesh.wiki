@@ -3,7 +3,7 @@
 ### A library for building wide area mesh networks of embedded devices using long range radios.
 #### Perfect for sensor networks, IoT devices, and remote control/monitoring systems.
 
-RadioMesh provides a flexible framework for building embedded radio device firmware with features like secure messaging, automatic packet routing, adaptive role-based network topology where nodes can act as a hub, routers or sensing devices. In addition, it provides a hardware interface for supporting display, wifi, bluetooth and other components you may integrate with your mesh-enabled devices.
+RadioMesh provides a flexible framework for building embedded radio device firmware with features like secure messaging, automatic packet routing, adaptive role-based network topology where nodes can act as a hub, routers or sensing devices. In addition, it provides a hardware interface for supporting display, wifi, bluetooth and other components you may integrate with your mesh-capable devices.
 
 We hope you will find RadioMesh useful in your projects and welcome your feedback and contributions to make it even better.
 
