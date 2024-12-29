@@ -1,350 +1,159 @@
-# Captive Portal Feature
+# RadioMesh Captive Portal
 
-The RadioMesh library includes a captive portal feature that allows devices to host a web interface for configuration and interaction. This guide explains how to implement and use the captive portal functionality in your RadioMesh devices.
+The RadioMesh Captive Portal enables devices to serve a web interface for configuration and real-time interaction over WebSocket connections. It provides DNS handling for portal detection and structured message passing between clients and the device.
 
-## Overview
+## Key Features
 
-The captive portal provides:
-- A web interface accessible through WiFi
-- WebSocket-based real-time communication
-- Customizable HTML content
+- DNS-based captive portal capture
+- Built-in WebSocket server 
 - Event-driven message handling
-- Integration with mesh network functionality
+- Customizable HTML interface
+- Real-time communication support
+- Support for binary data and custom message formats
+- Up to 4 concurrent client connections
+- Automatic WebSocket code injection
+- Built-in client connection management
 
-## Requirements
+## Message System
 
-To use the captive portal feature, your device needs:
-- ESP32 microcontroller
-- WiFi capabilities enabled (`RM_NO_WIFI` not defined)
-- Sufficient memory for web server operation
+### Server-Side Messages
 
-## Quick Start
-
-Here's a minimal example to create a device with captive portal functionality:
+The `PortalMessage` interface defines how messages are sent to WebSocket clients:
 
 ```cpp
-#include <RadioMesh.h>
+class PortalMessage {
+    virtual std::string serialize() const = 0;  // Returns message content
+    virtual std::string getType() const = 0;    // Returns message type identifier
+};
+```
 
-// Portal configuration
+Messages are automatically formatted when sent:
+```json
+{
+    "type": "[message.getType()]",
+    "data": "[message.serialize()]"
+}
+```
+
+Example implementation:
+```cpp
+class StatusMessage : public PortalMessage {
+    std::string msg;
+public:
+    StatusMessage(const std::string& message) : msg(message) {}
+    std::string getType() const override { return "status"; }
+    std::string serialize() const override { return msg; }
+};
+```
+
+### Client-Side Messages
+
+The portal can handle both binary data and structured messages. The current implementation processes incoming messages as strings, but is designed to support binary data:
+
+```cpp
+void handleClientMessage(AsyncWebSocketClient* client, uint8_t* data, size_t len) {
+    // Raw byte data received
+    std::vector<byte> dataVec(data, data + len);
+    
+    // Pass to registered handler
+    handler.callback(client, dataVec);
+}
+```
+
+### Event Handling System
+
+Events are registered using `PortalEventHandler`:
+
+```cpp
+struct PortalEventHandler {
+    std::string event;           // Event type to handle
+    PortalEventCallback callback; // void(void*, const std::vector<byte>&)
+};
+
+// Configuration example from chat implementation
 CaptivePortalParams portalParams{
-    "My Portal",                // Portal title
-    SIMPLE_PORTAL_HTML,         // HTML content
-    80,                        // Web port
-    53,                        // DNS port
-    {                          // Event handlers
-        {"message", handleMessage}
-    }
-};
-
-// Access point configuration
-WifiAccessPointParams apParams{
-    "MyPortalAP",             // SSID
-    "password123",            // Password
-    "192.168.20.1"           // IP Address
-};
-
-// Message handler
-void handleMessage(void* client, const std::vector<byte>& data) {
-    // Handle received messages
-    device->getCaptivePortal()->sendToClients("status", "Message received");
-}
-
-void setup() {
-    // Create device with captive portal
-    device = DeviceBuilder()
-        .start()
-        .withWifiAccessPoint(apParams)
-        .withCaptivePortal(portalParams)
-        .build("PortalDevice", DEVICE_ID);
-
-    // Start access point
-    device->getWifiAccessPoint()->setup();
-    device->getWifiAccessPoint()->start();
-    
-    // Start portal
-    device->getCaptivePortal()->start();
-}
-
-void loop() {
-    device->run();
-}
-```
-
-## Architecture
-
-The captive portal implementation consists of several key components:
-
-### 1. ICaptivePortal Interface
-The base interface that defines the core functionality:
-- Starting/stopping the portal
-- Sending messages to clients
-- Managing client connections
-
-### 2. AsyncCaptivePortal Implementation
-The concrete implementation using ESPAsyncWebServer:
-- DNS server for captive portal detection
-- WebSocket server for real-time communication
-- Async web server for serving content
-- Client tracking and management
-
-### 3. Portal Parameters
-Configuration structure (`CaptivePortalParams`):
-```cpp
-struct CaptivePortalParams {
-    std::string title;            // Portal title
-    std::string indexHtml;        // HTML content
-    uint16_t webPort;             // Web server port
-    uint16_t dnsPort;             // DNS server port
-    std::vector<PortalEventHandler> eventHandlers;  // Message handlers
-};
-```
-
-## Event Handling
-
-The portal uses an event-driven architecture for handling messages:
-
-1. Define event handlers:
-```cpp
-void handleMessage(void* client, const std::vector<byte>& data) {
-    // Process message
-}
-```
-
-2. Register handlers in portal parameters:
-```cpp
-CaptivePortalParams params{
-    "title",
-    html_content,
-    80,
-    53,
+    "RadioMesh Chat",
+    CHAT_PORTAL_HTML,
+    80,   // Web port
+    53,   // DNS port
     {
-        {"message", handleMessage},
-        {"config", handleConfig}
+        {"chat_message", handleSendMessage}, 
+        {"join", handleJoinEvent},
+        {"leave", handleLeaveEvent}
     }
 };
 ```
 
-3. Send messages to clients:
-```cpp
-// Send to all clients
-portal->sendToClients("status", "Update message");
+## Portal HTML Integration
 
-// Send to specific client
-portal->sendToClient(clientId, "status", "Client message");
-```
+The portal automatically injects WebSocket handling code into provided HTML. Key client-side features:
 
-## Web Interface
-
-The portal automatically injects necessary WebSocket code into your HTML content. Minimal example:
-
-```html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Portal</title>
-</head>
-<body>
-    <div id="status"></div>
-    <input type="text" id="message">
-    <button onclick="sendMessage()">Send</button>
-    
-    <script>
-        function sendMessage() {
-            const msg = document.getElementById('message').value;
-            window.captivePortalWs.send(JSON.stringify({
-                type: 'message',
-                data: msg
-            }));
-        }
-        
-        // Listen for messages
-        window.addEventListener('status', (e) => {
-            document.getElementById('status').textContent = e.detail;
-        });
-    </script>
-</body>
-</html>
-```
-
-## Best Practices
-
-1. Memory Management
-   - Keep HTML content minimal
-   - Limit number of concurrent clients
-   - Use appropriate buffer sizes
-
-2. Security
-   - Always use password protection for the access point
-   - Validate client messages
-   - Consider using HTTPS if sensitive data is transmitted
-
-3. Reliability
-   - Implement reconnection handling
-   - Add error handling for all operations
-   - Monitor client connections
-
-## Limitations
-
-Current implementation has some limitations:
-- Maximum of 4 simultaneous clients
-- Only supports ESP32 platform
-- Basic DNS implementation
-- No built-in HTTPS support
-
-## Contributing
-
-Areas for potential improvement:
-- HTTPS support
-- Advanced client management
-- More sophisticated DNS handling
-- Additional event types
-- Better error handling
-- Extended security features
-
-Please submit pull requests with improvements or create issues for feature requests.
-
-## Troubleshooting
-
-Common issues and solutions:
-
-1. Portal not accessible
-   - Check WiFi AP configuration
-   - Verify ports are not blocked
-   - Ensure sufficient memory
-
-2. WebSocket disconnections
-   - Implement reconnection logic
-   - Check network stability
-   - Monitor memory usage
-
-3. Message handling issues
-   - Validate message format
-   - Check handler registration
-   - Monitor serial output for errors
-
-## Mesh Network Integration
-
-The captive portal can be integrated with the RadioMesh network to display messages and data received from other mesh devices. This creates a bridge between the wireless mesh network and the web interface.
-
-### Forwarding Mesh Messages to Portal
-
-1. Set up a packet received callback:
-```cpp
-void RxCallback(const RadioMeshPacket* packet, int err) {
-    if (err != RM_E_NONE || packet == nullptr) {
-        return;
-    }
-
-    // Forward mesh packet data to portal clients
-    if (device && device->getCaptivePortal()) {
-        // Convert packet data to string or keep as binary
-        device->getCaptivePortal()->sendToClients("mesh_message", 
-                                                packet->packetData);
-    }
-}
-
-// Register callback during device setup
-device = DeviceBuilder()
-    .start()
-    .withRxPacketCallback(RxCallback)
-    .withWifiAccessPoint(apParams)
-    .withCaptivePortal(portalParams)
-    .build("PortalDevice", DEVICE_ID);
-```
-
-2. Handle messages in web interface:
-```html
-<div id="mesh-messages"></div>
-
-<script>
-    // Listen for mesh messages
-    window.addEventListener('mesh_message', (e) => {
-        const msgDiv = document.createElement('div');
-        msgDiv.textContent = `Mesh Message: ${e.detail}`;
-        document.getElementById('mesh-messages').appendChild(msgDiv);
-    });
-</script>
-```
-
-### Portal to Mesh Communication
-
-You can also send messages from the portal to the mesh network:
-
-1. Create a portal event handler:
-```cpp
-void handleMeshSend(void* client, const std::vector<byte>& data) {
-    // Send data to mesh network
-    device->sendData(MessageTopic::CMD, data);
-    
-    // Optionally confirm to sender
-    auto wsClient = static_cast<AsyncWebSocketClient*>(client);
-    device->getCaptivePortal()->sendToClient(
-        wsClient->id(), 
-        "status", 
-        "Message sent to mesh network"
-    );
-}
-```
-
-2. Add the handler to portal parameters:
-```cpp
-CaptivePortalParams portalParams{
-    "title",
-    html_content,
-    80,
-    53,
-    {
-        {"mesh_send", handleMeshSend}
-    }
-};
-```
-
-3. Send from web interface:
 ```javascript
-function sendToMesh(message) {
-    window.captivePortalWs.send(JSON.stringify({
-        type: 'mesh_send',
-        data: message
-    }));
-}
+// Available WebSocket event types
+window.addEventListener('WebSocket.open', () => {});  // Connection opened
+window.addEventListener('WebSocket.close', () => {}); // Connection closed
+window.addEventListener('WebSocket.error', () => {}); // Connection error
+
+// Sending data (format depends on server handler)
+window.captivePortalWs.send(message_data);
+
+// Message receiving
+window.addEventListener('message_type', (e) => {
+    // e.detail contains message data
+});
 ```
 
-### Best Practices for Mesh Integration
+## Configuration
 
-1. Message Filtering
-   - Consider which mesh messages should be forwarded to portal
-   - Filter sensitive or internal protocol messages
-   - Handle different message types appropriately
+```cpp
+// Access Point Configuration
+WifiAccessPointParams apParams{
+    .ssid = "PortalAP",        
+    .password = "password123",  
+    .ipAddress = "192.168.20.1"
+};
 
-2. Data Formatting
-   - Convert binary data to appropriate format for web display
-   - Consider using JSON for structured data
-   - Handle message encoding/decoding properly
+// Portal Configuration
+CaptivePortalParams portalParams{
+    .title = "Portal Title",
+    .indexHtml = PORTAL_HTML,   // Your HTML content
+    .webPort = 80,              // Web server port
+    .dnsPort = 53,              // DNS server port
+    .eventHandlers = handlers   // Vector of PortalEventHandler
+};
+```
 
-3. Error Handling
-   - Validate mesh messages before forwarding
-   - Handle network disconnections gracefully
-   - Provide feedback for failed operations
-
-4. Performance
-   - Consider buffering frequent mesh messages
-   - Implement rate limiting if needed
-   - Monitor memory usage with frequent messages
-
-## API Reference
-
-See the `ICaptivePortal.h` header for complete API documentation. Key methods:
+## Core Interface
 
 ```cpp
 class ICaptivePortal {
     virtual int start() = 0;
     virtual int stop() = 0;
-    virtual int sendToClients(const std::string& type, 
-                            const std::vector<byte>& data) = 0;
-    virtual int sendToClient(uint32_t clientId,
-                           const std::string& type,
-                           const std::string& data) = 0;
+    virtual int sendToClient(uint32_t clientId, const PortalMessage& message) = 0;
+    virtual int sendToClients(const PortalMessage& message) = 0;
     virtual bool isRunning() = 0;
     virtual size_t getClientCount() = 0;
 };
 ```
+
+## WebSocket Events
+
+The AsyncWebSocket implementation handles these events:
+- WS_EVT_CONNECT - New client connection
+- WS_EVT_DISCONNECT - Client disconnection  
+- WS_EVT_DATA - Received message data
+- WS_EVT_ERROR - Connection error
+- WS_EVT_PONG - Keep-alive response
+
+These are managed internally to:
+- Track client connections
+- Route messages to handlers
+- Maintain client state
+- Handle connection timeouts
+
+## Limitations
+
+- Maximum 4 concurrent WebSocket clients
+- ESP32 platform only
+- Basic DNS implementation
+- No built-in HTTPS support
