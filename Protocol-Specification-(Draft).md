@@ -28,6 +28,7 @@ Reserved topics (0x00-0x0F):
 - INCLUDE_RESPONSE(0x07)
 - INCLUDE_OPEN    (0x08)
 - INCLUDE_CONFIRM (0x09)
+- INCLUDE_SUCCESS (0x0A)
 ```
 Application topics start from 0x10.
 
