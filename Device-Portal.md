@@ -2,6 +2,12 @@
 
 The RadioMesh Device Portal enables devices to serve a web interface for configuration and real-time interaction over WebSocket connections. It provides DNS handling for portal detection and structured message passing between clients and the device.
 
+
+Below is an example for managing device inclusion from the hub. When the device inclusion mode is enable, other devices can join the mesh network.
+
+<img width="864" alt="DevicePortal" src="https://github.com/user-attachments/assets/9884279a-15a8-4740-acde-a4ff66b444ff" />
+
+
 ## Key Features
 
 - DNS-based captive portal capture
