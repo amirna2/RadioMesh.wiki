@@ -1,3 +1,3 @@
 - [Home](https://github.com/amirna2/RadioMesh/wiki)
 - [Getting Started](https://github.com/amirna2/RadioMesh/wiki/Getting-Started)
-- [Build COnfiguration](https://github.com/amirna2/RadioMesh/wiki/Build-Configuration)
+- [Build Configuration](https://github.com/amirna2/RadioMesh/wiki/Build-Configuration)
