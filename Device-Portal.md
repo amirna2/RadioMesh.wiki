@@ -1,6 +1,6 @@
-# RadioMesh Captive Portal
+# RadioMesh Device Portal
 
-The RadioMesh Captive Portal enables devices to serve a web interface for configuration and real-time interaction over WebSocket connections. It provides DNS handling for portal detection and structured message passing between clients and the device.
+The RadioMesh Device Portal enables devices to serve a web interface for configuration and real-time interaction over WebSocket connections. It provides DNS handling for portal detection and structured message passing between clients and the device.
 
 ## Key Features
 
@@ -71,7 +71,7 @@ struct PortalEventHandler {
 };
 
 // Configuration example from chat implementation
-CaptivePortalParams portalParams{
+DevicePortalParams portalParams{
     "RadioMesh Chat",
     CHAT_PORTAL_HTML,
     80,   // Web port
@@ -95,7 +95,7 @@ window.addEventListener('WebSocket.close', () => {}); // Connection closed
 window.addEventListener('WebSocket.error', () => {}); // Connection error
 
 // Sending data (format depends on server handler)
-window.captivePortalWs.send(message_data);
+window.devicePortalWs.send(message_data);
 
 // Message receiving
 window.addEventListener('message_type', (e) => {
@@ -114,7 +114,7 @@ WifiAccessPointParams apParams{
 };
 
 // Portal Configuration
-CaptivePortalParams portalParams{
+DevicePortalParams portalParams{
     .title = "Portal Title",
     .indexHtml = PORTAL_HTML,   // Your HTML content
     .webPort = 80,              // Web server port
@@ -126,7 +126,7 @@ CaptivePortalParams portalParams{
 ## Core Interface
 
 ```cpp
-class ICaptivePortal {
+class IDevicePortal {
     virtual int start() = 0;
     virtual int stop() = 0;
     virtual int sendToClient(uint32_t clientId, const PortalMessage& message) = 0;
